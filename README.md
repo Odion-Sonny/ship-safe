@@ -2,16 +2,16 @@
 
 # Ship Safe
 
-**Security guardrails, heuristic static scanner, pre-deploy gate, and downloadable `.skill` plugin for AI-assisted ("vibe-coded") apps.**
+**Security guardrails, heuristic static scanner, and pre-deploy gate for AI-assisted ("vibe-coded") apps — works in any coding agent, or standalone in CI.**
 
 [![Skill Format](https://img.shields.io/badge/Agent_Skill-SKILL.md-blue)](#installation)
 [![Scanner](https://img.shields.io/badge/Scanner-Python_3_(stdlib_only)-3776AB)](#standalone-scanner)
 [![Tests](https://img.shields.io/badge/Self--Tests-57_passing-brightgreen)](#testing--contributing)
 [![Scope](https://img.shields.io/badge/Stacks-Web_%7C_BaaS_%7C_LLM_%7C_Extensions-purple)](#whats-inside)
-[![Download](https://img.shields.io/badge/Download-ship--safe.skill-0078D4?logo=github)](https://github.com/Odion-Sonny/ship-safe/releases/latest/download/ship-safe.skill)
+[![Latest Release](https://img.shields.io/github/v/release/Odion-Sonny/ship-safe)](https://github.com/Odion-Sonny/ship-safe/releases)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](LICENSE)
 
-[Quick Start](#installation) • [How It Works](#three-modes) • [Scanner CLI](#standalone-scanner) • [Download `.skill`](#download-the-skill-file) • [What It Checks](#whats-inside) • [CI Gate](#github-actions-gate) • [Drop-In Rules](assets/project-rules.md)
+[Quick Start](#installation) • [How It Works](#three-modes) • [Scanner CLI](#standalone-scanner) • [CI Gate](#github-actions-gate) • [What It Checks](#whats-inside) • [Drop-In Rules](assets/project-rules.md)
 
 </div>
 
@@ -29,7 +29,7 @@ The root cause is rarely that models *cannot* write secure code. It is behaviora
 - **Demo shortcuts & forgotten TODOs** — mock auth, base64 "encryption", or `// TODO: verify password` reaches launch.
 - **Awareness–action gap** — agents often spot a flaw and still ship it with a warning comment.
 
-`ship-safe` turns those failure modes into explicit workflow invariants, stack-specific checklists, and a zero-dependency scanner — available as a project-scoped skill or a single downloadable `.skill` plugin file.
+`ship-safe` turns those failure modes into explicit workflow invariants, stack-specific checklists, and a zero-dependency scanner. It works three ways, with no vendor lock-in: as a skill in your coding agent, as drop-in rules in your project instructions, or as a standalone scanner in CI.
 
 ---
 
@@ -40,73 +40,57 @@ The root cause is rarely that models *cannot* write secure code. It is behaviora
 - **Slopsquatting & registry checks (`--check-registry`)** verifying npm and PyPI packages actually exist and aren't brand-new or low-usage traps.
 - **Git history secret scan (`--history`)** catching high-confidence credentials (cloud keys, LLM keys, `service_role` JWTs, DB URLs with passwords) removed from HEAD but still in commit history.
 - **Portable drop-in rules** ([`assets/project-rules.md`](assets/project-rules.md)) for tools that don't load `SKILL.md` skills (Lovable, Bolt, v0, Replit, plain `.cursor/rules`).
-- **Downloadable `.skill` plugin** ([`ship-safe.skill`](https://github.com/Odion-Sonny/ship-safe/releases/latest/download/ship-safe.skill)) — a single zip file users can download and add to Claude Code (or any skill-compatible host) as a plugin.
+- **Runs anywhere** — skill hosts, drop-in rules for any agent, or a standalone CLI scanner in CI/pre-commit. No account, no network, no lock-in.
 
 ---
 
 ## Installation
 
-### Option 1: Claude Code / Cursor / Codex / Antigravity / Gemini CLI
+`ship-safe` works with any AI coding tool — and with no AI tool at all. Pick the row that matches yours:
 
-**Project-scoped** (recommended — shared with anyone working on the repo):
+| Your setup | How to use Ship Safe |
+|---|---|
+| **Claude Code, Codex, Gemini CLI, Cursor, or any skills host** | Clone into your skills directory (see below) — the skill activates automatically |
+| **Lovable, Bolt, v0, Replit** | Copy [`assets/project-rules.md`](assets/project-rules.md) into your project instructions |
+| **Cursor rules / Copilot / Windsurf** | Copy the rules file into `.cursor/rules/`, `.github/muse-instructions.md`, or your rules folder |
+| **No agent — CI / pre-commit / terminal only** | Run the standalone scanner: `python3 scripts/scan.py .` |
+| **Team-wide via shared instructions** | Commit `AGENTS.md` / `CLAUDE.md` (from [`assets/project-rules.md`](assets/project-rules.md)) to your repo root |
+
+### As a skill (Claude Code, Codex, Gemini CLI, Cursor, …)
+
+Shared with anyone working on the project:
 
 ```bash
-# Clone directly into your repo's skills folder
+# Project-scoped — in your repo's skills folder
 git clone https://github.com/Odion-Sonny/ship-safe.git .claude/skills/ship-safe
 
-# Or for cross-agent .agents/ convention:
+# Or the cross-tool .agents/ convention your host reads
 git clone https://github.com/Odion-Sonny/ship-safe.git .agents/skills/ship-safe
 ```
 
-**User-scoped** (available across all your projects):
+Available in every project on your machine:
 
 ```bash
+# User-scoped
 git clone https://github.com/Odion-Sonny/ship-safe.git ~/.claude/skills/ship-safe
 ```
 
-### Option 2: Download as ZIP (No Git Required)
+Restart your coding agent and the `ship-safe` skill activates automatically whenever code is written, reviewed, or prepared for launch.
 
-1. Download [`ship-safe.skill`](https://github.com/Odion-Sonny/ship-safe/releases/latest/download/ship-safe.skill) (a ZIP with a `.skill` extension).
-2. Extract it and copy the `ship-safe/` folder into your tool's skills directory (for example `.claude/skills/ship-safe/` or `~/.claude/skills/ship-safe/`).
-3. Ensure `SKILL.md` sits at the root of the `ship-safe/` folder.
+**Where each host looks for skills** (verified against each vendor's docs; clone the repo into the folder as `ship-safe/`):
 
-### Option 3: One-click add as a Claude Code plugin
+| Host | Personal (all projects) | Project (this repo only) |
+|------|-------------------------|--------------------------|
+| Claude Code | `~/.claude/skills/ship-safe/` | `.claude/skills/ship-safe/` |
+| Codex | `~/.agents/skills/ship-safe/` | `.agents/skills/ship-safe/` (also searched in parent dirs up to the repo root) |
+| Gemini CLI | `~/.gemini/skills/ship-safe/` (or `~/.agents/skills/`) | `.gemini/skills/ship-safe/` (or `.agents/skills/`) |
+| Cursor & other SKILL.md hosts | Check your version's docs — format-compatible, paths vary | Same |
 
-Download the `.skill` file and add it via Claude Code's skill/plugin management, or point Claude Code at the repository:
+Other hosts that read the open Agent Skills format ([agentskills.io](https://agentskills.io)) work the same way: place the `ship-safe/` folder (with `SKILL.md` at its root) wherever that host scans for skills.
 
-```bash
-# Example: register as a user-scoped skill
-mkdir -p ~/.claude/skills
-gh release download --repo Odion-Sonny/ship-safe --pattern 'ship-safe.skill' --dir ~/.claude/skills/ship-safe --clobber
-```
+### Without git: download the package
 
-Then restart Claude Code — the `ship-safe` skill activates automatically whenever code is written, reviewed, or prepared for launch.
-
-### Option 4: Lovable, Bolt, v0, Replit, or Plain `CLAUDE.md`
-
-For tools that don't load `SKILL.md` directories, copy [`assets/project-rules.md`](assets/project-rules.md) directly into your project's `CLAUDE.md`, `AGENTS.md`, `.cursor/rules`, or custom instructions.
-
----
-
-## Download the `.skill` file
-
-The easiest way to install `ship-safe` as a plugin is the single-file [`ship-safe.skill`](https://github.com/Odion-Sonny/ship-safe/releases/latest/download/ship-safe.skill) package. It contains:
-
-```
-ship-safe.skill (ZIP)
-├── SKILL.md              # Core skill definition, modes, non-negotiables, workflow
-├── scripts/scan.py       # Zero-dependency heuristic scanner
-├── scripts/selftest.py   # 57 regression tests
-├── references/*.md       # Stack-specific checklists (loaded on demand)
-├── assets/project-rules.md  # Drop-in rules for non-skill hosts
-└── skill.json            # Skill manifest (name, version, entry points)
-```
-
-Download it from the [Releases page](https://github.com/Odion-Sonny/ship-safe/releases) or directly:
-
-<https://github.com/Odion-Sonny/ship-safe/releases/latest/download/ship-safe.skill>
-
-The `.skill` file is just a ZIP — rename it to `.zip` to inspect, or unzip it and place the `ship-safe/` folder into your skills directory.
+Download [`ship-safe.skill`](https://github.com/Odion-Sonny/ship-safe/releases/latest/download/ship-safe.skill) from the [Releases page](https://github.com/Odion-Sonny/ship-safe/releases) — a ZIP with a `.skill` extension containing the full `ship-safe/` folder (`SKILL.md`, `scripts/`, `references/`, `assets/`, `skill.json`). Extract it and copy the folder into your tool's skills directory (for example `.claude/skills/ship-safe/` or `~/.claude/skills/ship-safe/`), making sure `SKILL.md` sits at the root of the `ship-safe/` folder.
 
 ---
 
@@ -198,7 +182,7 @@ create table public.countries (code text primary key, name text not null);
 
 ## GitHub Actions Gate
 
-Run `ship-safe` as a pre-deploy check in your project's CI (pin third-party actions to commit SHAs in your own workflows):
+Run the scanner as a pre-deploy check in your project's CI — no agent required (pin third-party actions to commit SHAs in your own workflows):
 
 ```yaml
 name: Ship Safe Gate
@@ -216,8 +200,45 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run ship-safe scanner
-        run: python3 .claude/skills/ship-safe/scripts/scan.py . --fail-on high
+        run: python3 path/to/ship-safe/scripts/scan.py . --fail-on high
 ```
+
+**GitLab CI** — the same gate in `.gitlab-ci.yml`:
+
+```yaml
+ship-safe:
+  stage: test
+  script:
+    - git clone --depth 1 https://github.com/Odion-Sonny/ship-safe.git /tmp/ship-safe
+    - python3 /tmp/ship-safe/scripts/scan.py . --fail-on high --check-registry
+```
+
+**pre-commit** — fail fast on your own machine before anything is committed. This repo ships a ready-made hook definition ([`.pre-commit-hooks.yaml`](.pre-commit-hooks.yaml)); reference it from your `.pre-commit-config.yaml`:
+
+```yaml
+repos:
+  - repo: https://github.com/Odion-Sonny/ship-safe
+    rev: v1.0.0
+    hooks:
+      - id: ship-safe
+```
+
+...or inline it, pointing at your local clone:
+
+```yaml
+repos:
+  - repo: local
+    hooks:
+      - id: ship-safe
+        name: ship-safe scanner
+        entry: python3 /path/to/ship-safe/scripts/scan.py
+        language: system
+        pass_filenames: false
+        always_run: true
+        args: [--fail-on, high]
+```
+
+The three layers complement each other: pre-commit gives the developer fast feedback while writing; CI is the authoritative gate nobody can skip; the skill/`AGENTS.md` instructions help your agent *fix* what the gate flags correctly instead of weakening the control to make it pass.
 
 ---
 
@@ -246,10 +267,12 @@ The agent loads only the reference modules matching your app's stack fingerprint
 ```text
 ship-safe/
 ├── SKILL.md                        # Core skill definition, modes, 9 non-negotiables, workflow & report format
+├── AGENTS.md                       # Drop-in project instructions (works in tools that read AGENTS.md)
+├── .pre-commit-hooks.yaml          # pre-commit framework hook definition
 ├── README.md                       # This file
 ├── LICENSE                         # MIT license
 ├── CITATION.cff                    # Citation metadata (GitHub "Cite this repository")
-├── skill.json                      # Skill manifest for .skill plugin downloads
+├── skill.json                      # Skill manifest (name, version, entry points)
 ├── assets/
 │   ├── project-rules.md            # Drop-in rules for CLAUDE.md / AGENTS.md / Lovable / Bolt / Cursor
 │   └── social-preview.png          # GitHub social-preview image (1280×640)
@@ -280,7 +303,7 @@ If you use `ship-safe` in your research, blog post, or project, please cite it v
 
 ## Testing & Contributing
 
-Run the regression suite and verify the skill folder scans cleanly with zero self-findings:
+Run the regression suite and verify the project scans cleanly with zero self-findings:
 
 ```bash
 python3 scripts/selftest.py
