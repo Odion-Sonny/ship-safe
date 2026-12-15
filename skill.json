@@ -1,0 +1,51 @@
+{
+  "name": "ship-safe",
+  "version": "1.0.0",
+  "description": "Security guardrails, heuristic static scanner, pre-deploy gate, and downloadable plugin for AI-assisted (vibe-coded) apps. Covers access control, injection, authentication, secrets/crypto, BaaS misconfiguration, supply chain (slopsquatting), LLM features, agent/MCP tooling, and Chrome extensions.",
+  "author": "Odion-Sonny",
+  "homepage": "https://github.com/Odion-Sonny/ship-safe",
+  "repository": "https://github.com/Odion-Sonny/ship-safe",
+  "license": "MIT",
+  "entry": "SKILL.md",
+  "scanner": "scripts/scan.py",
+  "selftest": "scripts/selftest.py",
+  "modes": ["BUILD", "AUDIT", "GATE"],
+  "stacks": ["web", "baas", "llm", "extensions"],
+  "references": [
+    "references/access-control.md",
+    "references/agent-tooling.md",
+    "references/ai-features.md",
+    "references/auth-sessions.md",
+    "references/baas-config.md",
+    "references/chrome-extensions.md",
+    "references/injection.md",
+    "references/predeploy-gate.md",
+    "references/research-notes.md",
+    "references/secrets-crypto.md",
+    "references/supply-chain.md"
+  ],
+  "assets": [
+    "assets/project-rules.md"
+  ],
+  "languages": ["python3"],
+  "requirements": {
+    "python": ">=3.8",
+    "stdlib_only": true,
+    "network_optional": ["--check-registry"]
+  },
+  "cli": {
+    "scan": "python3 scripts/scan.py <project-root>",
+    "fail_on_high": "python3 scripts/scan.py <project-root> --fail-on high",
+    "check_registry": "python3 scripts/scan.py <project-root> --check-registry",
+    "history": "python3 scripts/scan.py <project-root> --history",
+    "json": "python3 scripts/scan.py <project-root> --json"
+  },
+  "suppression_comment": "// ship-safe: ignore <rule-id>",
+  "download_url": "https://github.com/Odion-Sonny/ship-safe/releases/latest/download/ship-safe.skill",
+  "install_paths": [
+    "~/.claude/skills/ship-safe",
+    ".claude/skills/ship-safe",
+    "~/.agents/skills/ship-safe",
+    ".agents/skills/ship-safe"
+  ]
+}
