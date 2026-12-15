@@ -247,10 +247,12 @@ The agent loads only the reference modules matching your app's stack fingerprint
 ship-safe/
 ├── SKILL.md                        # Core skill definition, modes, 9 non-negotiables, workflow & report format
 ├── README.md                       # This file
-├── LICENSE                         # MIT license (add before publishing)
+├── LICENSE                         # MIT license
+├── CITATION.cff                    # Citation metadata (GitHub "Cite this repository")
 ├── skill.json                      # Skill manifest for .skill plugin downloads
 ├── assets/
-│   └── project-rules.md            # 26-line drop-in rules for CLAUDE.md / AGENTS.md / Lovable / Bolt / Cursor
+│   ├── project-rules.md            # Drop-in rules for CLAUDE.md / AGENTS.md / Lovable / Bolt / Cursor
+│   └── social-preview.png          # GitHub social-preview image (1280×640)
 ├── references/                     # Stack-specific checklists loaded on demand
 │   ├── access-control.md
 │   ├── agent-tooling.md
@@ -267,6 +269,12 @@ ship-safe/
     ├── scan.py                     # Zero-dependency heuristic static scanner
     └── selftest.py                 # 57 regression tests (fake credentials only)
 ```
+
+---
+
+## Citation
+
+If you use `ship-safe` in your research, blog post, or project, please cite it via GitHub's "Cite this repository" button or the [CITATION.cff](CITATION.cff) file.
 
 ---
 

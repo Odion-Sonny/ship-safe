@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this skill, please cite it as below."
+authors:
+  - given-names: "Odion"
+    family-names: "Sonny"
+    affiliation: "Odion-Sonny"
+title: "Ship Safe: Security guardrails, heuristic static scanner, pre-deploy gate, and downloadable skill plugin for AI-assisted apps"
+repository-code: "https://github.com/Odion-Sonny/ship-safe"
+url: "https://github.com/Odion-Sonny/ship-safe"
+abstract: >-
+  Ship Safe is a security skill for AI-generated ("vibe-coded")
+  applications. It combines agent guardrails (three modes: BUILD,
+  AUDIT, GATE), a zero-dependency Python 3 heuristic static scanner
+  covering secrets, access control, injection, authentication, SSRF,
+  Supabase RLS, Firebase, Chrome extensions, MCP/agent configs, and
+  CI workflows, and a section A-I pre-deploy gate. It also ships as a
+  downloadable .skill plugin file for Claude Code and other
+  skill-compatible hosts.
+version: 1.0.0
+date-released: "2026-12-15"
+license: MIT
+keywords:
+  - security
+  - ai-generated-code
+  - static-analysis
+  - pre-deploy-gate
+  - skill
+  - claude-code
+  - supabase
+  - rls
+  - access-control
